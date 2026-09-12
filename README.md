@@ -485,10 +485,15 @@ state: "{{ forecast['weather.your_entity'].forecast[0].temperature }}"
 | Wakeup pin | GPIO1 (keeps awake when active) |
 | Display power | GPIO15 (turned off before sleep) |
 | Battery ADC | GPIO3 (×2 multiplier, 12 dB attenuation) |
-| Battery range | 3.0 V (0%) — 4.2 V (100%) |
+| Battery curve | 100 % at ≥ 4.05 V, down to 0 % below 3.27 V (calibrated under load) |
 | Deep sleep switch | GPIO2 (slide switch, optional) |
 
 The display power is managed via GPIO15 — it is turned **on** at boot and turned **off** on shutdown to minimize current draw during sleep.
+
+The battery percentage is **not** a linear 3.0–4.2 V map. The ESP32-S3 pulls roughly 150–250 mA while
+awake, so the measured voltage sags: even a full cell rarely reads above 4.05 V under load. The
+ladder inside the `battery_percent` template sensor is calibrated for those under-load readings —
+recalibrate it if your board or cell behaves differently.
 
 ### Deep Sleep Switch (GPIO2)
 

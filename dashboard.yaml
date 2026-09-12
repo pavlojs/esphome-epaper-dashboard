@@ -1018,15 +1018,19 @@ display:
       float bat = id(battery_percent).state;
       std::string bat_icon = "\U000F10CD"; // alert-outline
       if (!std::isnan(bat)) {
-        if (bat >= 90) bat_icon = "\U000F0079";
-        else if (bat >= 80) bat_icon = "\U000F0082";
-        else if (bat >= 70) bat_icon = "\U000F0081";
-        else if (bat >= 60) bat_icon = "\U000F0080";
-        else if (bat >= 50) bat_icon = "\U000F007E";
-        else if (bat >= 40) bat_icon = "\U000F007D";
-        else if (bat >= 30) bat_icon = "\U000F007C";
-        else if (bat >= 20) bat_icon = "\U000F007B";
-        else if (bat >= 15) bat_icon = "\U000F007A"; // (low warning)
+        // Each icon names the decade the charge has reached, so the glyph and the
+        // percentage printed beside it always agree. Below the 15% low-warning
+        // rung the alert icon set above stands.
+        if      (bat >= 100) bat_icon = "\U000F0079"; // mdi-battery (full)
+        else if (bat >= 90)  bat_icon = "\U000F0082"; // mdi-battery-90
+        else if (bat >= 80)  bat_icon = "\U000F0081"; // mdi-battery-80
+        else if (bat >= 70)  bat_icon = "\U000F0080"; // mdi-battery-70
+        else if (bat >= 60)  bat_icon = "\U000F007F"; // mdi-battery-60
+        else if (bat >= 50)  bat_icon = "\U000F007E"; // mdi-battery-50
+        else if (bat >= 40)  bat_icon = "\U000F007D"; // mdi-battery-40
+        else if (bat >= 30)  bat_icon = "\U000F007C"; // mdi-battery-30
+        else if (bat >= 20)  bat_icon = "\U000F007B"; // mdi-battery-20
+        else if (bat >= 15)  bat_icon = "\U000F007A"; // mdi-battery-10 (low warning)
         // below 15% -> alert icon (default)
       }
 
