@@ -449,6 +449,22 @@ The [`templates.yaml`](templates.yaml) file provides template sensors that:
    and buckets each event by the days it **overlaps** rather than by the day it starts — so a multi-day
    vacation is emitted for every day it covers, not only for the day it began.
 
+### Adding a Forecast Field
+
+The shipped sensors are exactly the ones the dashboard reads — nothing spare. To surface another
+field (minimum temperature, wind speed, humidity…), add a sensor beside the existing ones:
+
+```yaml
+    - name: "Forecast Day 1 Temp Min"
+      state: "{{ forecast['weather.forecast_home'].forecast[1].templow }}"
+      unit_of_measurement: "°C"
+```
+
+`forecast[0]` is today and `forecast[1]`…`forecast[4]` are the next four days; the available keys
+come from your weather integration (`temperature`, `templow`, `condition`, `precipitation`,
+`wind_speed`, …). Reload with **Developer Tools → YAML → Template Entities**, then read it from
+`dashboard.yaml` like any other sensor — see [How to Add a New Sensor](#how-to-add-a-new-sensor).
+
 ### Calendar Setup
 
 Replace these calendar entity IDs in `templates.yaml` with your own:
