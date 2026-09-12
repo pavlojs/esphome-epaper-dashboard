@@ -171,7 +171,7 @@ Gerber files for PCB manufacturing: [`assets/Gerber_PCB_epaper_dashboard.zip`](a
 | **Home Assistant** | Any installation method (HAOS, Docker, Core, Supervised) |
 | **ESPHome** | As HA add-on or standalone CLI |
 | **Weather integration** | e.g. [Met.no](https://www.home-assistant.io/integrations/met/) — entity: `weather.forecast_home` (or similar) |
-| **Calendar integration(s)** | Optional — up to 3 calendars for events/shifts/holidays |
+| **Calendar integration(s)** | Optional — the shipped config merges 2 calendars (main + public holidays); add as many as you need |
 
 ### Optional Integrations
 
@@ -393,26 +393,35 @@ To remove something you don't need (e.g., EV/car section, fuel price, tasks), **
 
 Calendars are configured in **two places**:
 
-**1. `templates.yaml`** — defines which HA calendars to fetch events from:
+**1. `templates.yaml`** — defines which HA calendars to fetch events from. The shipped config uses
+two. Note that the entity list appears **twice** and both copies must stay in step: once in the
+state trigger (so the sensor refreshes when a calendar changes) and once in the
+`calendar.get_events` target.
 
 ```yaml
-  entity_id:
-    - calendar.home          # ← replace with your main calendar
-    - calendar.vacations     # ← replace or remove
-    - calendar.public_holidays # ← replace or remove
+    - trigger: state
+      entity_id:
+        - calendar.home            # ← your main calendar (shifts, vacation, events)
+        - calendar.public_holidays # ← your public holidays calendar
+  action:
+    - action: calendar.get_events
+      target:
+        entity_id:
+          - calendar.home            # ← the same list, again
+          - calendar.public_holidays
 ```
 
-To **add a calendar**, add another `- calendar.your_calendar` line and add a matching variable:
+To **add a calendar**, put it in *both* lists, then give it a variable and fold it into `events_all`:
+
 ```yaml
-  - variables:
-      events_home: "{{ agenda['calendar.home']['events'] | default([]) }}"
-      events_vacations: "{{ agenda['calendar.vacations']['events'] | default([]) }}"
-      events_holidays: "{{ agenda['calendar.public_holidays']['events'] | default([]) }}"
-      events_new: "{{ agenda['calendar.your_calendar']['events'] | default([]) }}"  # ← add
-      events_all: "{{ events_home + events_vacations + events_holidays + events_new }}"  # ← include
+    - variables:
+        events_home: "{{ agenda['calendar.home']['events'] | default([]) }}"
+        events_holidays: "{{ agenda['calendar.public_holidays']['events'] | default([]) }}"
+        events_new: "{{ agenda['calendar.your_calendar']['events'] | default([]) }}"   # ← add
+        events_all: "{{ events_home + events_holidays + events_new }}"                 # ← include
 ```
 
-To **remove a calendar**, delete its `entity_id` line, its variable, and remove it from `events_all`.
+To **remove a calendar**, delete it from both lists, delete its variable, and drop it from `events_all`.
 
 **2. `dashboard.yaml`** — the calendar rendering code in the display lambda has special logic for:
 
@@ -445,7 +454,7 @@ The [`templates.yaml`](templates.yaml) file provides template sensors that:
 
 1. **Forecast sensors** — extract daily forecast data (temperature, conditions, date) from your weather integration. The dashboard reads these via the ESPHome HA API.
 
-2. **Calendar aggregator** — merges events from 3 calendars into a single `sensor.upcoming_events` entity with a structured `events` attribute. It fetches 2 days of events to reliably cover both today and tomorrow,
+2. **Calendar aggregator** — merges events from every calendar you list (2 by default) into a single `sensor.upcoming_events` entity with a structured `events` attribute. It fetches 2 days of events to reliably cover both today and tomorrow,
    and buckets each event by the days it **overlaps** rather than by the day it starts — so a multi-day
    vacation is emitted for every day it covers, not only for the day it began.
 
@@ -467,14 +476,9 @@ come from your weather integration (`temperature`, `templow`, `condition`, `prec
 
 ### Calendar Setup
 
-Replace these calendar entity IDs in `templates.yaml` with your own:
-
-```yaml
-entity_id:
-  - calendar.home          # ← Your main calendar
-  - calendar.vacations     # ← Vacation/leave calendar
-  - calendar.public_holidays # ← Holidays calendar
-```
+The calendar entity IDs live in `templates.yaml` and are listed **twice** — in the state trigger and
+in the `calendar.get_events` target. See
+[How to Customize Calendars](#how-to-customize-calendars) for the walkthrough.
 
 ### Weather Integration
 
