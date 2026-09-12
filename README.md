@@ -54,6 +54,10 @@ The dashboard is built around a few fixed layout zones — you keep what's usefu
 
 ## Display Layout
 
+<p align="center">
+  <img src="assets/img/frame_build.jpg" alt="Dashboard" width="550">
+</p>
+
 The display is 800×480 px, rotated 90° (portrait orientation: 480 wide × 800 tall).
 It is divided into five horizontal zones stacked top to bottom:
 
