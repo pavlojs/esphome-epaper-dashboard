@@ -122,15 +122,15 @@ Connect the Waveshare e-Paper to the LOLIN S3 Pro:
 | ESP32 GPIO | Function |
 |------------|----------|
 | GPIO3 | Battery ADC — reads voltage through built-in divider (×2) |
-| GPIO2 | Deep sleep ON/OFF slide switch (INPUT_PULLDOWN, inverted) |
-| GPIO1 | Wakeup pin (keeps awake when active) |
+| GPIO1 | Deep sleep switch — `KEEP_AWAKE` control; high = stay awake |
+| GPIO2 | Same switch, status readback to HA (INPUT_PULLDOWN, inverted) |
 
 ### Schematic & Custom PCB
 
 The project includes a custom PCB designed in EasyEDA (credit: WR Electro). It integrates:
 
 - **AO3401 P-MOSFET** (Q1) — routes battery power to the LOLIN board; its body diode provides basic reverse polarity protection (see [Electrical & Hardware Safety](SECURITY.md#electrical--hardware-safety))
-- **SS-12D10G5 slide switch** (U3) — hardware deep sleep enable/disable
+- **SS-12D10G5 slide switch** (U3) — hardware deep sleep enable/disable; its common pin drives **both** GPIO1 and GPIO2
 - **10 kΩ resistor** (R1) — MOSFET gate pull control
 - **Screw terminals** (H1) — external battery connection
 - **HX 2.0mm 9P connectors** (H3, U4) — e-Paper ribbon cable breakout
@@ -506,7 +506,7 @@ state: "{{ forecast['weather.your_entity'].forecast[0].temperature }}"
 | Display power | GPIO15 (turned off before sleep) |
 | Battery ADC | GPIO3 (×2 multiplier, 12 dB attenuation) |
 | Battery curve | 100 % at ≥ 4.05 V, down to 0 % below 3.27 V (calibrated under load) |
-| Deep sleep switch | GPIO2 (slide switch, optional) |
+| Deep sleep switch | SS-12D10G5, optional — GPIO1 controls, GPIO2 reports (see below) |
 
 The display power is managed via GPIO15 — it is turned **on** at boot and turned **off** on shutdown to minimize current draw during sleep.
 
@@ -515,16 +515,28 @@ awake, so the measured voltage sags: even a full cell rarely reads above 4.05 V 
 ladder inside the `battery_percent` template sensor is calibrated for those under-load readings —
 recalibrate it if your board or cell behaves differently.
 
-### Deep Sleep Switch (GPIO2)
+### Deep Sleep Switch (GPIO1 + GPIO2)
 
-The SS-12D10G5 slide switch connected to GPIO2 controls whether the device is allowed to enter deep sleep:
+The SS-12D10G5 slide switch (U3 on the PCB) ties **both** GPIO1 and GPIO2 to the same level — VCC or
+GND — but the two pins do different jobs:
 
-| Switch position | Effect |
-|-----------------|--------|
-| **ON** | Normal operation — device enters deep sleep for 20 minutes after each update |
-| **OFF** | `KEEP_AWAKE` — deep sleep is disabled; device stays awake indefinitely |
+| Pin | Role |
+|-----|------|
+| **GPIO1** | `deep_sleep.wakeup_pin` with `wakeup_pin_mode: KEEP_AWAKE` — this is what actually stops the device sleeping |
+| **GPIO2** | `binary_sensor` "Deep Sleep Switch State" — reports the position to Home Assistant; no effect on firmware |
 
-The OFF position is useful during **development, serial monitoring, or OTA firmware updates** — when the device is in deep sleep most of the time, OTA is only possible within the 90 s wake window. Flipping the switch to OFF keeps it reachable permanently. Flip back to ON for normal battery-powered operation.
+| Switch position | Entity state | Effect |
+|-----------------|--------------|--------|
+| **ON** | `on` | Normal operation — device enters deep sleep for 20 minutes after each update |
+| **OFF** | `off` | `KEEP_AWAKE` — deep sleep is disabled; device stays awake indefinitely |
+
+The OFF position is useful during **development, serial monitoring, or OTA firmware updates** — when
+the device is in deep sleep most of the time, OTA is only possible within the 90 s wake window.
+Flipping the switch to OFF keeps it reachable permanently. Flip back to ON for normal
+battery-powered operation.
+
+Building without the PCB? Wiring the switch to **GPIO1 alone is enough** — GPIO2 only feeds the
+status entity, so you can drop it and delete the `binary_sensor:` block.
 
 ---
 
