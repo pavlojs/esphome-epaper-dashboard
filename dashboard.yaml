@@ -731,7 +731,7 @@ display:
           if (low.find("wartung") != std::string::npos)
             has_wartung = true;
         }
-        bool suppress_shifts = has_urlop || has_wartung;
+        bool suppress_roster = has_urlop || has_wartung;
 
         // Process events
         for (auto &s : lst) {
@@ -739,12 +739,15 @@ display:
           std::string display = s;
           bool is_trash = false;
 
-          // Identify work shifts
-          bool is_shift = (low.find("fruh") != std::string::npos || 
-                          low.find("früh") != std::string::npos ||
-                          low.find("spat") != std::string::npos || 
-                          low.find("spät") != std::string::npos ||
-                          low.find("nacht") != std::string::npos);
+          // Identify work-roster entries. "Wolne" is a rostered day off rather
+          // than a shift, but it comes off the same work calendar, so an Urlop
+          // has to suppress it exactly like it suppresses Fruh/Spat/Nacht.
+          bool is_work_roster = (low.find("fruh") != std::string::npos ||
+                                 low.find("früh") != std::string::npos ||
+                                 low.find("spat") != std::string::npos ||
+                                 low.find("spät") != std::string::npos ||
+                                 low.find("nacht") != std::string::npos ||
+                                 low.find("wolne") != std::string::npos);
           // Skip Urlop/Wartung events themselves (re-added as labels at the end)
           bool is_blocker = (low.find("urlop") != std::string::npos ||
                              low.find("urlaub") != std::string::npos ||
@@ -752,8 +755,8 @@ display:
           if (is_blocker) {
             continue;
           }
-          if (suppress_shifts && is_shift) {
-            // Urlop or Wartung active -> skip shifts
+          if (suppress_roster && is_work_roster) {
+            // Urlop or Wartung active -> only non-work events survive
             continue;
           }
 

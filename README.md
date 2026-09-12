@@ -416,8 +416,11 @@ To **remove a calendar**, delete its `entity_id` line, its variable, and remove 
 
 **2. `dashboard.yaml`** — the calendar rendering code in the display lambda has special logic for:
 
-- **Work shifts** — events containing "früh"/"spät"/"nacht" are mapped to Polish shift names
-- **Vacations** — events containing "urlop"/"urlaub" suppress shift display and show "Urlop" instead
+- **Work roster** — events containing "früh"/"spät"/"nacht" are mapped to Polish shift names.
+  "wolne" (a rostered day off) counts as roster as well, and is printed unchanged.
+- **Vacations and maintenance** — events containing "urlop"/"urlaub"/"wartung" suppress the
+  **entire** work roster for that day — shifts and rostered days off alike — and show "Urlop" /
+  "Wartung" in its place. Non-work events are never suppressed and still show alongside it.
 - **Trash collection** — events containing "wywóz"/"śmieci" get a trash icon
 
 To change these keywords, search for them in the `analyze_day` lambda function and modify to match your calendar event names.
