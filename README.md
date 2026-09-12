@@ -442,7 +442,9 @@ The [`templates.yaml`](templates.yaml) file provides template sensors that:
 
 1. **Forecast sensors** — extract daily forecast data (temperature, conditions, date) from your weather integration. The dashboard reads these via the ESPHome HA API.
 
-2. **Calendar aggregator** — merges events from 3 calendars into a single `sensor.upcoming_events` entity with a structured `events` attribute. It fetches 2 days of events to reliably cover both today and tomorrow.
+2. **Calendar aggregator** — merges events from 3 calendars into a single `sensor.upcoming_events` entity with a structured `events` attribute. It fetches 2 days of events to reliably cover both today and tomorrow,
+   and buckets each event by the days it **overlaps** rather than by the day it starts — so a multi-day
+   vacation is emitted for every day it covers, not only for the day it began.
 
 ### Calendar Setup
 

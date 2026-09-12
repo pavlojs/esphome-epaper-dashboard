@@ -120,18 +120,32 @@
       state: "{{ events_all | count }}"
       attributes:
         events: >
+          {#- Bucket each event by OVERLAP with the day, not by its start date.
+              A multi-day Urlop/Wartung starts once but spans many days; keying
+              on the start date put it in "Today" only, so the ESPHome frame's
+              shift-suppression fired on day one and every following day of the
+              holiday still printed a work shift. -#}
           {%- if events_all | count > 0 -%}
+            {%- set d0 = today_at() -%}
+            {%- set d1 = d0 + timedelta(days=1) -%}
+            {%- set d2 = d0 + timedelta(days=2) -%}
+            {%- set ns = namespace(today=[], tomorrow=[], other=[]) -%}
             {%- for event in events_all | sort(attribute='start') -%}
-              {%- set start_dt = event.start | as_datetime -%}
-              {%- if start_dt.date() == now().date() -%}
-                {{ start_dt | as_timestamp | timestamp_custom('Today') }}: {{ event.summary }}
-              {%- elif start_dt.date() == (now() + timedelta(days=1)).date() -%}
-                {{ start_dt | as_timestamp | timestamp_custom('Tomorrow') }}: {{ event.summary }}
-              {%- else -%}
-                {{ start_dt | as_timestamp | timestamp_custom('Other') }}: {{ event.summary }}
+              {#- as_local so all-day events (naive dates) compare against the
+                  aware day boundaries instead of raising a TypeError. -#}
+              {%- set s = event.start | as_datetime | as_local -%}
+              {%- set e = event.end | as_datetime | as_local -%}
+              {%- if s < d1 and e > d0 -%}
+                {%- set ns.today = ns.today + ['Today: ' ~ event.summary] -%}
               {%- endif -%}
-              {% if not loop.last %} {% endif %}
+              {%- if s < d2 and e > d1 -%}
+                {%- set ns.tomorrow = ns.tomorrow + ['Tomorrow: ' ~ event.summary] -%}
+              {%- endif -%}
+              {%- if s >= d2 -%}
+                {%- set ns.other = ns.other + ['Other: ' ~ event.summary] -%}
+              {%- endif -%}
             {%- endfor -%}
+            {{ (ns.today + ns.tomorrow + ns.other) | join(' ') }}
           {%- else -%}
             brak wydarzeń
           {%- endif -%}
