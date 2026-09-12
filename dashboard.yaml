@@ -129,7 +129,6 @@ binary_sensor:
       mode: INPUT_PULLDOWN
       inverted: true
     name: "Deep Sleep Switch State"
-    id: deepsleep_switch
 
 # --- Sensors
 time:
@@ -381,10 +380,6 @@ font:
     size: 108
     glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789ĄąĆćĘęŁłŃńÓóŚśŹźŻż.,:;!?'\"()[]/-+%°³µ€ "
   - file: "fonts/NotoSans-Bold.ttf"
-    id: font_medium_bold
-    size: 30
-    glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789ĄąĆćĘęŁłŃńÓóŚśŹźŻż.,:;!?'\"()[]/-+%°³µ€ "
-  - file: "fonts/NotoSans-Bold.ttf"
     id: font_small_bold
     size: 18
     glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789ĄąĆćĘęŁłŃńÓóŚśŹźŻż.,:;!?'\"()[]/-+%°³µ€ "
@@ -422,7 +417,6 @@ font:
       - "\U000F0F38" # mdi-weather-tornado
       - "\U000F059D" # mdi-weather-windy
       - "\U000F059E" # mdi-weather-windy-variant
-      - "\U000F05A9" # mdi-wifi
       - "\U000F0928" # mdi-wifi-strength-4
       - "\U000F0925" # mdi-wifi-strength-3
       - "\U000F0922" # mdi-wifi-strength-2
