@@ -499,6 +499,10 @@ display:
         {"Friday", "Pt"}, {"Saturday", "Sob"}, {"Sunday", "Niedz"}
       };
 
+      // --- Whole-degree temperatures ---
+      // An int has no negative zero, and lrint rounds the same way printf does.
+      auto round_temp = [](float t) { return (int) std::lrint(t); };
+
       // --- Current weather ---
       std::string cur_cond = id(ha_weather_condition).state;
       std::string cur_icon = "?";
@@ -507,13 +511,13 @@ display:
 
       it.printf(100, 88, id(font_mdi_large), TextAlign::TOP_CENTER, "%s", cur_icon.c_str());
       if (!std::isnan(id(ha_weather_temperature).state))
-        it.printf(300, 58, id(font_large_bold), TextAlign::TOP_CENTER, "%2.0f°C", id(ha_weather_temperature).state);
+        it.printf(300, 58, id(font_large_bold), TextAlign::TOP_CENTER, "%2d°C", round_temp(id(ha_weather_temperature).state));
       else
         it.printf(300, 58, id(font_large_bold), TextAlign::TOP_CENTER, "--°C");
 
       it.printf(200, 180, id(font_mdi_medium), TextAlign::TOP_LEFT, "\U000F0F55");
       if (!std::isnan(id(livingroom_temp).state))
-        it.printf(240, 185, id(font_small_bold), TextAlign::TOP_LEFT, "%2.0f°C", id(livingroom_temp).state);
+        it.printf(240, 185, id(font_small_bold), TextAlign::TOP_LEFT, "%2d°C", round_temp(id(livingroom_temp).state));
       else
         it.printf(240, 185, id(font_small_bold), TextAlign::TOP_LEFT, "--°C");
 
@@ -564,7 +568,7 @@ display:
         it.printf(cx, day_y, id(font_small_bold), TextAlign::TOP_CENTER, "%s", dayname.c_str());
         it.printf(cx, icon_y, id(font_mdi_medium), TextAlign::TOP_CENTER, "%s", ficon.c_str());
         if (isnan(t)) it.printf(cx, temp_y, id(font_small_bold), TextAlign::TOP_CENTER, "--");
-        else it.printf(cx, temp_y, id(font_small_bold), TextAlign::TOP_CENTER, "%.0f°C", t);
+        else it.printf(cx, temp_y, id(font_small_bold), TextAlign::TOP_CENTER, "%d°C", round_temp(t));
       }
 
       // --- Horizontal separator below forecast ---
@@ -932,7 +936,7 @@ display:
 
       it.printf(right_col_x, right_y, id(font_mdi_medium), TextAlign::TOP_LEFT, "\U000F050F");
       if (!std::isnan(id(local_temp).state))
-        it.printf(right_col_x + 40, right_y + 3, id(font_small_bold), TextAlign::TOP_LEFT, "%2.0f°C", id(local_temp).state);
+        it.printf(right_col_x + 40, right_y + 3, id(font_small_bold), TextAlign::TOP_LEFT, "%2d°C", round_temp(id(local_temp).state));
       else
         it.printf(right_col_x + 40, right_y + 3, id(font_small_bold), TextAlign::TOP_LEFT, "b/d");
       right_y += 24 + right_spacing;
